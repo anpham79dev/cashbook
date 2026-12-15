@@ -18,11 +18,11 @@ useHead({ title: () => article.value?.title_vi })
 
 <template>
   <article v-if="article">
-    <p class="meta">{{ article.source }} · {{ formatDate(article.published_at) }}</p>
+    <ArticleMeta :article="article" />
     <h1>{{ article.title_vi }}</h1>
     <p>{{ article.summary_vi }}</p>
     <ul>
-      <li v-for="point in article.key_points" :key="point">{{ point }}</li>
+      <li v-for="(point, index) in article.key_points" :key="index">{{ point }}</li>
     </ul>
     <p class="meta">{{ article.tags.join(', ') }}</p>
     <a :href="article.url" target="_blank" rel="noopener">Đọc bài gốc</a>

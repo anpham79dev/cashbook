@@ -22,13 +22,18 @@ def slugify(title: str, article_id: int) -> str:
     return f"{base[:200].rstrip('-')}-{article_id}".lstrip("-")
 
 
+def is_tracking_param(name: str) -> bool:
+    name = name.lower()
+    return name.startswith("utm_") or name in TRACKING_PARAMS
+
+
 def normalize_url(url: str) -> str:
     """Drop tracking params, fragment and trailing slash."""
     parts = urlsplit(url.strip())
     query = [
         (key, value)
         for key, value in parse_qsl(parts.query, keep_blank_values=True)
-        if not key.lower().startswith("utm_") and key.lower() not in TRACKING_PARAMS
+        if not is_tracking_param(key)
     ]
     return urlunsplit(
         (parts.scheme.lower(), parts.netloc.lower(), parts.path.rstrip("/"), urlencode(query), "")

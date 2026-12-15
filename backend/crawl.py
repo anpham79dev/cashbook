@@ -3,23 +3,25 @@
 import logging
 import sys
 
+from pymysql import Connection
+
 import config
 from db import connect
 
 log = logging.getLogger("crawl")
 
 
-def collect_new_articles(conn) -> None:
+def collect_new_articles(conn: Connection) -> None:
     """Save new RSS items as pending."""
     log.info("Đọc RSS: chưa làm (bước 1), có %d nguồn", len(config.SOURCES))
 
 
-def download_pending(conn) -> None:
+def download_pending(conn: Connection) -> None:
     """Fetch content for pending articles; reject short ones."""
     log.info("Tải bài: chưa làm (bước 1)")
 
 
-def summarize_pending(conn) -> None:
+def summarize_pending(conn: Connection) -> None:
     """Summarize downloaded articles, then publish or reject."""
     log.info("Gọi AI: chưa làm (bước 2)")
 
