@@ -24,13 +24,14 @@ Người đọc:                trình duyệt ► Nuxt ► FastAPI ► MySQL
 
 ```
 dev-news-crawler/
-├─ docker-compose.yml       dùng ở máy: MySQL
-├─ docker-compose.prod.yml  dùng trên VPS: MySQL, API, web, Caddy
-├─ Caddyfile
+├─ .docker/
+│  ├─ docker-compose.yml       dùng ở máy: MySQL
+│  ├─ docker-compose.prod.yml  dùng trên VPS: MySQL, API, web, Caddy
+│  └─ Caddyfile
 ├─ .env.example
 ├─ .gitignore
 ├─ backend/
-│  ├─ Dockerfile
+│  ├─ .docker/Dockerfile
 │  ├─ requirements.txt
 │  ├─ schema.sql        tạo bảng
 │  ├─ config.py         danh sách nguồn, tag, các giới hạn
@@ -41,12 +42,13 @@ dev-news-crawler/
 │  ├─ api.py            2 API: danh sách bài, chi tiết bài
 │  └─ test_crawl.py
 └─ frontend/
-   ├─ Dockerfile
+   ├─ .docker/Dockerfile
    ├─ package.json
    ├─ nuxt.config.ts    chuyển /api sang FastAPI
    └─ app/
       ├─ app.vue            khung chung
       ├─ assets/main.css
+      ├─ components/ArticleMeta.vue  nguồn và ngày đăng, dùng ở cả hai trang
       ├─ utils/article.ts   kiểu dữ liệu bài viết, định dạng ngày
       └─ pages/
          ├─ index.vue       danh sách, tìm kiếm, lọc theo tag
@@ -92,7 +94,7 @@ Nguồn ban đầu: Laravel News, PHP.Watch, JetBrains Blog, Next.js Blog, React
 
 **Trên máy:** Docker chỉ chạy MySQL. FastAPI và Nuxt chạy trực tiếp.
 
-**Trên VPS:** `docker compose -f docker-compose.prod.yml up -d --build` chạy MySQL, FastAPI, Nuxt và Caddy (lo HTTPS). Chỉ Caddy mở cổng ra ngoài. Cron gọi `crawl.py` mỗi giờ và `mysqldump` mỗi đêm.
+**Trên VPS:** đặt `COMPOSE_FILE=.docker/docker-compose.prod.yml` trong `.env`, rồi `docker compose up -d --build` chạy MySQL, FastAPI, Nuxt và Caddy (lo HTTPS). Chỉ Caddy mở cổng ra ngoài. Cron gọi `crawl.py` mỗi giờ và `mysqldump` mỗi đêm.
 
 ## 6. Thứ tự làm
 

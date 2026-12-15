@@ -1,4 +1,6 @@
 # Local: MySQL only
+name: dev-news-crawler
+
 services:
   mysql:
     image: mysql:8.4
@@ -12,7 +14,7 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       # Runs only when the volume is empty
-      - ./backend/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - ../backend/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
       interval: 5s

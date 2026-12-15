@@ -1,26 +1,21 @@
-# VPS: docker compose -f docker-compose.prod.yml up -d --build
+# VPS: docker compose up -d --build
+name: dev-news-crawler
+
 services:
   mysql:
-    image: mysql:8.4
+    extends:
+      file: docker-compose.yml
+      service: mysql
     restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-    volumes:
-      - mysql_data:/var/lib/mysql
-      - ./backend/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
+    # Keep MySQL private on the VPS
+    ports: !reset []
 
   # Cron runs the crawler here:
-  # docker compose -f docker-compose.prod.yml exec -T api python crawl.py
+  # docker compose exec -T api python crawl.py
   api:
-    build: ./backend
+    build:
+      context: ../backend
+      dockerfile: .docker/Dockerfile
     restart: unless-stopped
     environment:
       DB_HOST: mysql
@@ -37,7 +32,8 @@ services:
 
   web:
     build:
-      context: ./frontend
+      context: ../frontend
+      dockerfile: .docker/Dockerfile
       args:
         API_URL: http://api:8000
     restart: unless-stopped
