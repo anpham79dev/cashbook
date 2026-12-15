@@ -1,4 +1,4 @@
--- Mọi thời gian đều là UTC
+-- All times are UTC
 CREATE TABLE IF NOT EXISTS articles (
     id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     source           VARCHAR(100)  NOT NULL,

@@ -17,7 +17,7 @@ export interface ArticleList {
   page_size: number
 }
 
-// Cố định múi giờ để server và trình duyệt hiện cùng một ngày
+// Fixed time zone keeps SSR and client output identical
 export function formatDate(value: string) {
   return new Date(value).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
 }

@@ -1,4 +1,4 @@
-"""Chạy mỗi giờ: đọc RSS, tải bài, gọi AI, lưu MySQL."""
+"""Hourly job: read RSS, download articles, summarize, save."""
 
 import logging
 import sys
@@ -10,22 +10,22 @@ log = logging.getLogger("crawl")
 
 
 def collect_new_articles(conn) -> None:
-    """Đọc RSS từng nguồn, lưu bài chưa có với trạng thái pending."""
+    """Save new RSS items as pending."""
     log.info("Đọc RSS: chưa làm (bước 1), có %d nguồn", len(config.SOURCES))
 
 
 def download_pending(conn) -> None:
-    """Tải nội dung cho bài pending chưa có content_original; bài quá ngắn thì rejected."""
+    """Fetch content for pending articles; reject short ones."""
     log.info("Tải bài: chưa làm (bước 1)")
 
 
 def summarize_pending(conn) -> None:
-    """Gọi AI cho bài pending đã có nội dung, rồi chuyển sang published hoặc rejected."""
+    """Summarize downloaded articles, then publish or reject."""
     log.info("Gọi AI: chưa làm (bước 2)")
 
 
 def main() -> None:
-    # Windows ghi log ra file bằng bảng mã cũ, không có tiếng Việt
+    # Redirected output on Windows is not UTF-8 by default
     sys.stderr.reconfigure(encoding="utf-8")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     with connect() as conn:

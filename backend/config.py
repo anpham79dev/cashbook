@@ -15,7 +15,7 @@ AI_BASE_URL = os.getenv("AI_BASE_URL", "")
 AI_API_KEY = os.getenv("AI_API_KEY", "")
 AI_MODEL = os.getenv("AI_MODEL", "")
 
-# Tên nguồn -> địa chỉ RSS. Thêm nguồn là thêm một dòng.
+# Source name -> RSS URL
 SOURCES = {
     "Laravel News": "https://laravel-news.com/feed",
     "PHP.Watch": "https://php.watch/feed/articles.xml",
@@ -24,7 +24,7 @@ SOURCES = {
     "React Blog": "https://react.dev/rss.xml",
 }
 
-# AI chỉ được chọn tag trong danh sách này
+# The AI may only pick from these
 TAGS = [
     "PHP", "Laravel", "JavaScript", "TypeScript", "Vue", "React", "Next.js",
     "Node.js", "Python", "Database", "DevOps", "AI", "Bảo mật", "Công cụ",

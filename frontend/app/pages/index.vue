@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tìm kiếm, lọc theo tag và chuyển trang: bước 3
+// TODO: search, tag filter, pagination
 const { data, error } = await useFetch<ArticleList>('/api/articles')
 </script>
 

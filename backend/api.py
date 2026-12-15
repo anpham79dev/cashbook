@@ -21,7 +21,7 @@ def to_json(row: dict) -> dict:
     }
 
 
-# Tìm kiếm và lọc theo tag: bước 3
+# TODO: search and tag filter
 @app.get("/api/articles")
 def list_articles(page: Annotated[int, Query(ge=1, le=10_000)] = 1) -> dict:
     with connect() as conn, conn.cursor() as cur:

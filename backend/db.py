@@ -5,7 +5,7 @@ import config
 
 
 def connect() -> pymysql.Connection:
-    """Dùng với `with`: kết nối tự đóng khi ra khỏi khối."""
+    """Use in a `with` block to close automatically."""
     return pymysql.connect(
         host=config.DB_HOST,
         port=config.DB_PORT,

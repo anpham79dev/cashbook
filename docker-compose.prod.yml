@@ -1,4 +1,4 @@
-# Dùng trên VPS: docker compose -f docker-compose.prod.yml up -d --build
+# VPS: docker compose -f docker-compose.prod.yml up -d --build
 services:
   mysql:
     image: mysql:8.4
@@ -17,7 +17,7 @@ services:
       timeout: 5s
       retries: 20
 
-  # Cron gọi crawler qua container này:
+  # Cron runs the crawler here:
   # docker compose -f docker-compose.prod.yml exec -T api python crawl.py
   api:
     build: ./backend

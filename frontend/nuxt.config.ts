@@ -1,4 +1,4 @@
-// Được ghi cố định lúc build; Dockerfile truyền địa chỉ dùng trên VPS
+// Baked in at build time; the Dockerfile passes the VPS value
 const apiUrl = process.env.API_URL || 'http://127.0.0.1:8001'
 
 export default defineNuxtConfig({

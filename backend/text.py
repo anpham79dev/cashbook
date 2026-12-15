@@ -1,4 +1,4 @@
-"""Xử lý chuỗi dùng chung cho crawl.py và api.py."""
+"""String helpers shared by crawl.py and api.py."""
 
 import hashlib
 import re
@@ -9,21 +9,21 @@ TRACKING_PARAMS = {"fbclid", "gclid", "mc_cid", "mc_eid"}
 
 
 def strip_accents(value: str) -> str:
-    """Viết thường và bỏ dấu: "Lập trình Đa luồng" -> "lap trinh da luong"."""
-    # Unicode không tách được dấu gạch của "đ" nên phải đổi riêng
+    """Lowercase and strip accents: "Lập trình Đa luồng" -> "lap trinh da luong"."""
+    # NFD does not decompose "đ"
     value = value.lower().replace("đ", "d")
     decomposed = unicodedata.normalize("NFD", value)
     return "".join(c for c in decomposed if not unicodedata.combining(c))
 
 
 def slugify(title: str, article_id: int) -> str:
-    """Gắn id vào cuối để hai bài trùng tiêu đề vẫn có slug khác nhau."""
+    """Append the id so equal titles get different slugs."""
     base = re.sub(r"[^a-z0-9]+", "-", strip_accents(title)).strip("-")
     return f"{base[:200].rstrip('-')}-{article_id}".lstrip("-")
 
 
 def normalize_url(url: str) -> str:
-    """Bỏ tham số theo dõi, fragment và dấu / cuối để cùng một bài chỉ có một URL."""
+    """Drop tracking params, fragment and trailing slash."""
     parts = urlsplit(url.strip())
     query = [
         (key, value)
