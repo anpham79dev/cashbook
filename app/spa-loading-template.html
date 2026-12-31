@@ -1,0 +1,294 @@
+<!-- Shown until the app is ready. Inlined in the page, so it needs no other file. -->
+<script>
+    // same key as useTheme, read early so dark mode never flashes white
+    ;(() => {
+        const saved = localStorage.getItem('cashbook-color-mode')
+        const isSystemDark = matchMedia('(prefers-color-scheme: dark)').matches
+        const isDark = saved === 'dark' || (saved !== 'light' && isSystemDark)
+        document.documentElement.dataset.bsTheme = isDark ? 'dark' : 'light'
+    })()
+</script>
+<style>
+    .splash {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        color: #1b2434;
+        background: radial-gradient(circle at 50% 42%, #e3effc, #fafafa 60%);
+        font-family: system-ui, sans-serif;
+    }
+
+    [data-bs-theme='dark'] .splash {
+        color: #f1f5f9;
+        background: radial-gradient(circle at 50% 42%, #1b2a44, #181818 60%);
+    }
+
+    .splash svg {
+        width: min(15rem, 60vw);
+        margin-bottom: 1rem;
+        overflow: visible;
+    }
+
+    .splash b {
+        font-size: 1.375rem;
+    }
+
+    .splash small {
+        font-size: 0.875rem;
+        opacity: 0.7;
+    }
+
+    .splash .progress {
+        width: min(12rem, 60vw);
+        margin-top: 0.75rem;
+    }
+
+    .splash use {
+        animation: splash-drop 2.8s calc(var(--i) * 70ms) infinite both;
+    }
+
+    @keyframes splash-drop {
+        0% {
+            opacity: 0;
+            transform: translateY(-70px);
+            animation-timing-function: ease-in;
+        }
+        10% {
+            opacity: 1;
+            transform: none;
+            animation-timing-function: ease-out;
+        }
+        14% {
+            transform: translateY(-7px);
+            animation-timing-function: ease-in;
+        }
+        18%,
+        88% {
+            opacity: 1;
+            transform: none;
+        }
+        96%,
+        100% {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .splash use {
+            animation: none;
+        }
+    }
+</style>
+<div
+    class="splash"
+    role="status"
+>
+    <svg
+        viewBox="0 0 220 195"
+        aria-hidden="true"
+    >
+        <defs>
+            <g id="splash-bill">
+                <rect
+                    width="140"
+                    height="70"
+                    rx="3"
+                    fill="#c3f0c0"
+                />
+                <path
+                    d="M0 64h140v3a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z"
+                    fill="#4c9463"
+                />
+                <rect
+                    x="8"
+                    y="7"
+                    width="124"
+                    height="50"
+                    rx="7"
+                    fill="#79b985"
+                />
+                <circle
+                    cx="70"
+                    cy="32"
+                    r="20"
+                    fill="#c3f0c0"
+                />
+                <circle
+                    cx="28"
+                    cy="32"
+                    r="3"
+                    fill="#c3f0c0"
+                />
+                <circle
+                    cx="112"
+                    cy="32"
+                    r="3"
+                    fill="#c3f0c0"
+                />
+                <path
+                    d="M76 19v23M70 23h11M76 34a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM62 46h15"
+                    fill="none"
+                    stroke="#3d7f54"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                />
+            </g>
+            <g id="splash-coin">
+                <path
+                    d="M0 0v10a28 10 0 0 0 56 0V0z"
+                    fill="#dd8500"
+                />
+                <path
+                    d="M0 3v3a28 10 0 0 0 56 0V3a28 10 0 0 1-56 0z"
+                    fill="#ffc94d"
+                />
+                <ellipse
+                    cx="28"
+                    cy="0"
+                    rx="28"
+                    ry="10"
+                    fill="#ffb93f"
+                />
+                <ellipse
+                    cx="28"
+                    cy="0"
+                    rx="18"
+                    ry="6"
+                    fill="#e08c05"
+                />
+                <ellipse
+                    cx="28"
+                    cy="1"
+                    rx="17"
+                    ry="5"
+                    fill="#ffdb70"
+                />
+            </g>
+        </defs>
+        <use
+            href="#splash-bill"
+            x="40"
+            y="76"
+            style="--i: 0"
+        />
+        <use
+            href="#splash-bill"
+            x="40"
+            y="66"
+            style="--i: 1"
+        />
+        <use
+            href="#splash-bill"
+            x="40"
+            y="56"
+            style="--i: 2"
+        />
+        <use
+            href="#splash-bill"
+            x="40"
+            y="46"
+            style="--i: 3"
+        />
+        <use
+            href="#splash-bill"
+            x="40"
+            y="36"
+            style="--i: 4"
+        />
+        <use
+            href="#splash-bill"
+            x="40"
+            y="26"
+            style="--i: 5"
+        />
+        <use
+            href="#splash-coin"
+            x="22"
+            y="170"
+            style="--i: 5"
+        />
+        <use
+            href="#splash-coin"
+            x="22"
+            y="160"
+            style="--i: 6"
+        />
+        <use
+            href="#splash-coin"
+            x="22"
+            y="150"
+            style="--i: 7"
+        />
+        <use
+            href="#splash-coin"
+            x="82"
+            y="170"
+            style="--i: 6"
+        />
+        <use
+            href="#splash-coin"
+            x="82"
+            y="160"
+            style="--i: 7"
+        />
+        <use
+            href="#splash-coin"
+            x="82"
+            y="150"
+            style="--i: 8"
+        />
+        <use
+            href="#splash-coin"
+            x="82"
+            y="140"
+            style="--i: 9"
+        />
+        <use
+            href="#splash-coin"
+            x="142"
+            y="170"
+            style="--i: 7"
+        />
+        <use
+            href="#splash-coin"
+            x="142"
+            y="160"
+            style="--i: 8"
+        />
+        <use
+            href="#splash-coin"
+            x="142"
+            y="150"
+            style="--i: 9"
+        />
+        <use
+            href="#splash-coin"
+            x="142"
+            y="140"
+            style="--i: 10"
+        />
+        <use
+            href="#splash-coin"
+            x="142"
+            y="130"
+            style="--i: 11"
+        />
+        <use
+            href="#splash-coin"
+            x="142"
+            y="120"
+            style="--i: 12"
+        />
+    </svg>
+    <b>Sổ thu chi</b>
+    <small>Đang mở sổ của bạn…</small>
+    <div class="progress progress-sm">
+        <div class="progress-bar progress-bar-indeterminate"></div>
+    </div>
+</div>
