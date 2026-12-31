@@ -1,6 +1,6 @@
-# Expense book
+# Cashbook
 
-Personal expense tracker built with Nuxt 4. The interface is in Vietnamese.
+Personal expense tracker built with Nuxt 4 and Tabler. The interface is in Vietnamese.
 
 ## Run
 
