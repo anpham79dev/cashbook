@@ -8,6 +8,9 @@
         "preview": "nuxt preview",
         "format": "prettier --write .",
         "test": "node --test test/book.test.ts",
+        "check": "prettier --check . && npm test && nuxt typecheck",
+        "preversion": "npm run check",
+        "postversion": "git push --follow-tags",
         "postinstall": "nuxt prepare"
     },
     "dependencies": {

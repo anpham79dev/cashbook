@@ -1,0 +1,42 @@
+name: Release
+
+on:
+    push:
+        tags: ['v*']
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        uses: ./.github/workflows/build.yml
+
+    release:
+        needs: check
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        env:
+            TAG: ${{ github.ref_name }}
+            GH_TOKEN: ${{ github.token }}
+        steps:
+            - uses: actions/checkout@v5
+              with:
+                  fetch-depth: 0
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci
+            - run: npm run build
+            - name: Pack the build
+              run: tar -czf "cashbook-$TAG.tar.gz" --transform 's,^.output,cashbook,' .output
+            - name: List changes since the last tag
+              run: |
+                  previous=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
+                  if [ -n "$previous" ]; then
+                      git log --no-merges --format='- %s' "$previous..$TAG^" > notes.md
+                  else
+                      echo 'First release.' > notes.md
+                  fi
+            - run: gh release create "$TAG" "cashbook-$TAG.tar.gz" --verify-tag --title "$TAG" --notes-file notes.md
