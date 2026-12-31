@@ -13,7 +13,7 @@ export const INCOME_COLOR = '#2fb344'
 export const EXPENSE_COLOR = '#d63939'
 export const PACE_COLOR = '#f59f00'
 
-const PRIMARY_RGB = '32, 107, 196'
+const PRIMARY_RGB = '0, 135, 90'
 const SHADES = [1, 0.8, 0.64, 0.5, 0.38, 0.28]
 
 export const primaryAlpha = (alpha: number) => `rgba(${PRIMARY_RGB}, ${alpha})`

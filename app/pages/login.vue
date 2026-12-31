@@ -41,12 +41,13 @@ async function submit() {
             <div class="card">
                 <div class="card-body space-y-3">
                     <div class="text-center">
-                        <span class="avatar avatar-lg bg-primary-lt mb-3">
-                            <BaseIcon
-                                name="wallet"
-                                :size="32"
-                            />
-                        </span>
+                        <img
+                            src="/logo.svg"
+                            width="72"
+                            height="72"
+                            class="mb-3"
+                            alt=""
+                        />
                         <h1 class="h2 mb-1">Sổ thu chi</h1>
                         <p class="text-secondary m-0">Mỗi tài khoản là một sổ riêng</p>
                     </div>

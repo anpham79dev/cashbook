@@ -2,14 +2,30 @@
     height: 100%;
     padding: 1rem 1.25rem;
     border-radius: 12px;
-    background: #1b2434;
+    background: linear-gradient(120deg, #00513a, #009460);
     color: #fff;
 
+    // brighter states, the usual ones sink into the green
+    --tblr-green: #6ff2b0;
+    --tblr-yellow: var(--cb-gold);
+    --tblr-red: #ff9a91;
+
+    .btn-primary {
+        --tblr-btn-variant: var(--cb-gold);
+        --tblr-btn-variant-fg: #3b2a00;
+        --tblr-btn-variant-darken: #f0b41f;
+    }
+
     .cb-hero-muted {
-        color: #c4ccd8;
+        color: #d5eee3;
+    }
+
+    .legend {
+        box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85);
     }
 
     .cb-hero-amount {
+        color: #ffd968;
         font-size: 1.75rem;
         font-weight: 700;
         line-height: 1.15;
@@ -20,9 +36,19 @@
 .cb-share-bar {
     display: flex;
     gap: 2px;
-    height: 10px;
+    height: 12px;
+    padding: 2px;
     border-radius: 999px;
+    background: rgb(255 255 255 / 0.85);
     overflow: hidden;
+
+    > :first-child {
+        border-radius: 999px 0 0 999px;
+    }
+
+    > :last-child {
+        border-radius: 0 999px 999px 0;
+    }
 }
 
 .cb-track {

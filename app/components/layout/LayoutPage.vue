@@ -8,7 +8,7 @@ defineProps<{ title: string; description: string; icon: IconName }>()
             <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
                 <div>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="avatar avatar-sm bg-primary-lt">
+                        <span class="avatar avatar-sm cb-coin">
                             <BaseIcon
                                 :name="icon"
                                 :size="20"

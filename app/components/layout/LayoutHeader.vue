@@ -5,7 +5,7 @@ const { isDark, toggle } = useTheme()
 
 <template>
     <header class="app-header sticky-top d-print-none">
-        <div class="bg-primary">
+        <div class="app-header__brand">
             <div class="container-xxl d-flex align-items-center gap-2 app-header__bar">
                 <NuxtLink
                     to="/"
@@ -86,6 +86,11 @@ const { isDark, toggle } = useTheme()
 .app-header {
     z-index: 1030;
 
+    &__brand {
+        background: linear-gradient(100deg, #009a62, #006b49);
+        box-shadow: inset 0 -3px var(--cb-gold);
+    }
+
     &__bar {
         height: 52px;
     }
@@ -107,12 +112,12 @@ const { isDark, toggle } = useTheme()
         transition: color 0.15s ease;
 
         &:hover {
-            color: var(--tblr-primary);
+            color: var(--tblr-primary-text);
         }
 
         &.router-link-active:not([href='/']),
         &.router-link-exact-active {
-            color: var(--tblr-primary);
+            color: var(--tblr-primary-text);
             font-weight: 600;
             border-color: var(--tblr-primary);
         }
