@@ -4,6 +4,12 @@ export default defineNuxtConfig({
     ssr: false,
     // app/spa-loading-template.html
     spaLoadingTemplate: true,
+    runtimeConfig: {
+        // NUXT_PUBLIC_SIGNUP_CLOSED=true
+        public: { signupClosed: false },
+    },
+    // Singapore, closest to Vietnam
+    nitro: { vercel: { functions: { regions: ['sin1'] } } },
     css: ['@tabler/core/dist/css/tabler.min.css', '~/assets/main.scss'],
     app: {
         head: {

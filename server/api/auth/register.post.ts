@@ -1,4 +1,6 @@
 export default defineEventHandler(async (event) => {
+    if (useRuntimeConfig(event).public.signupClosed)
+        throw createError({ statusCode: 403, message: 'Đã khoá tạo tài khoản mới.' })
     const { username, password } = await readCredentials(event)
     if (!/^[a-z0-9_.]{3,30}$/.test(username)) {
         throw createError({

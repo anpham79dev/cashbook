@@ -2,6 +2,7 @@
 definePageMeta({ layout: false })
 
 const { authenticate } = useAuth()
+const { signupClosed } = useRuntimeConfig().public
 
 const MODES = [
     { value: 'login' as const, label: 'Đăng nhập' },
@@ -52,6 +53,7 @@ async function submit() {
                         <p class="text-secondary m-0">Mỗi tài khoản là một sổ riêng</p>
                     </div>
                     <FormSegmented
+                        v-if="!signupClosed"
                         v-model="mode"
                         label="Đăng nhập hay tạo tài khoản"
                         :options="MODES"
