@@ -1,25 +1,31 @@
-# Local: MySQL only
-name: dev-news-crawler
+# VPS: docker compose --env-file .env -f .docker/docker-compose.yml up -d --build
+name: expense-book
 
 services:
-  mysql:
-    image: mysql:8.4
+  web:
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+    restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-    ports:
-      - "127.0.0.1:${DB_PORT}:3306"
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      COOKIE_SECURE: "1"
     volumes:
-      - mysql_data:/var/lib/mysql
-      # Runs only when the volume is empty
-      - ../backend/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
+      - ../data:/app/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - web
 
 volumes:
-  mysql_data:
+  caddy_data:
