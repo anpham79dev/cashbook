@@ -2,30 +2,30 @@
 name: expense-book
 
 services:
-  web:
-    build:
-      context: ..
-      dockerfile: .docker/Dockerfile
-    restart: unless-stopped
-    environment:
-      SESSION_SECRET: ${SESSION_SECRET:-}
-      COOKIE_SECURE: "1"
-    volumes:
-      - ../data:/app/data
+    web:
+        build:
+            context: ..
+            dockerfile: .docker/Dockerfile
+        restart: unless-stopped
+        environment:
+            SESSION_SECRET: ${SESSION_SECRET:-}
+            COOKIE_SECURE: '1'
+        volumes:
+            - ../data:/app/data
 
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    environment:
-      DOMAIN: ${DOMAIN}
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-    depends_on:
-      - web
+    caddy:
+        image: caddy:2
+        restart: unless-stopped
+        environment:
+            DOMAIN: ${DOMAIN}
+        ports:
+            - '80:80'
+            - '443:443'
+        volumes:
+            - ./Caddyfile:/etc/caddy/Caddyfile:ro
+            - caddy_data:/data
+        depends_on:
+            - web
 
 volumes:
-  caddy_data:
+    caddy_data:
