@@ -12,7 +12,7 @@
 ![Tabler](https://img.shields.io/badge/UI-Tabler-066FD1)
 ![Data: stays in your folder](https://img.shields.io/badge/Data-stays%20in%20your%20folder-8E24AA)
 
-[![Get started](https://img.shields.io/badge/GET%20STARTED-RUN%20IT%20LOCALLY-2F6FEB?style=for-the-badge)](#get-started)
+[![Get started](https://img.shields.io/badge/GET%20STARTED-RUN%20IT%20LOCALLY-00875A?style=for-the-badge)](#get-started)
 
 <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/home-dark.png" />
