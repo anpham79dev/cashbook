@@ -7,6 +7,7 @@
 **A personal expense tracker that keeps your data in plain files. No database needed.**
 
 [![Build](https://github.com/anpham79dev/cashbook/actions/workflows/build.yml/badge.svg)](https://github.com/anpham79dev/cashbook/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/anpham79dev/cashbook?color=F59F00)](https://github.com/anpham79dev/cashbook/releases/latest)
 ![Nuxt 4](https://img.shields.io/badge/Nuxt-4-00DC82?logo=nuxt&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Tabler](https://img.shields.io/badge/UI-Tabler-066FD1)
@@ -57,6 +58,18 @@ npm run dev
 
 Open http://localhost:3000 and choose "Tạo tài khoản" (create account).
 
+## Run a release
+
+No install or build needed, only Node.js 24. Download `cashbook-v*.tar.gz` from the [latest release](https://github.com/anpham79dev/cashbook/releases/latest), then:
+
+```bash
+tar -xzf cashbook-v*.tar.gz
+cd cashbook
+node server/index.mjs
+```
+
+Data is stored in `data/` inside that folder. Keep it when you move to a newer version.
+
 ## Your data
 
 Everything is stored in the `data/` folder, which is not committed to git. Copy the folder to back it up.
@@ -73,4 +86,9 @@ Everything is stored in the `data/` folder, which is not committed to git. Copy 
 | `npm run dev`    | Start the development server  |
 | `npm run build`  | Build for production          |
 | `npm test`       | Run the tests                 |
+| `npm run check`  | Check format, tests and types |
 | `npm run format` | Format the code with Prettier |
+
+## Release
+
+Commit everything, then run `npm version patch` (or `minor`, `major`). It runs the checks, bumps the version, commits, tags and pushes. GitHub Actions then builds the app and publishes the release.
