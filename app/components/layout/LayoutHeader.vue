@@ -11,9 +11,11 @@ const { isDark, toggle } = useTheme()
                     to="/"
                     class="d-flex align-items-center gap-2 text-white fw-bold fs-3"
                 >
-                    <BaseIcon
-                        name="wallet"
-                        :size="22"
+                    <img
+                        src="/favicon.svg"
+                        width="36"
+                        height="36"
+                        alt=""
                     />
                     Sổ thu chi
                 </NuxtLink>
