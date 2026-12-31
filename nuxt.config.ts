@@ -2,7 +2,7 @@ export default defineNuxtConfig({
     compatibilityDate: '2026-12-01',
     // personal app behind a login, no need for server rendering
     ssr: false,
-    css: ['~/assets/main.css'],
+    css: ['@tabler/core/dist/css/tabler.min.css', '~/assets/main.scss'],
     app: {
         head: {
             htmlAttrs: { lang: 'vi' },

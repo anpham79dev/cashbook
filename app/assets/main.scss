@@ -1,0 +1,49 @@
+@use 'tabler';
+@use 'cashbook';
+
+a {
+    text-decoration: none;
+}
+
+// 16px keeps phones from zooming in on focus
+@media (max-width: 767.98px) {
+    .form-control,
+    .form-select {
+        font-size: 1rem;
+    }
+
+    // room for the bottom navigation
+    .page-wrapper {
+        padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
+}
+
+// comfortable targets for fingers
+@media (pointer: coarse) {
+    .btn,
+    .btn-action,
+    .dropdown-item,
+    .nav-segmented .nav-link,
+    .form-selectgroup-label {
+        min-height: 2.75rem;
+    }
+
+    .btn-action {
+        min-width: 2.75rem;
+    }
+
+    .nav-segmented .nav-link,
+    .form-selectgroup-label {
+        display: inline-flex;
+        align-items: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

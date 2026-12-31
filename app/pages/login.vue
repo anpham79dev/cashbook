@@ -2,10 +2,24 @@
 definePageMeta({ layout: false })
 
 const { authenticate } = useAuth()
+
+const MODES = [
+    { value: 'login' as const, label: 'Đăng nhập' },
+    { value: 'register' as const, label: 'Tạo tài khoản' },
+]
+
 const mode = ref<'login' | 'register'>('login')
 const form = reactive({ username: '', password: '' })
+const isPasswordShown = ref(false)
 const error = ref('')
 const isPending = ref(false)
+
+const isLogin = computed(() => mode.value === 'login')
+const submitLabel = computed(() => MODES.find((item) => item.value === mode.value)!.label)
+
+watch(mode, () => {
+    error.value = ''
+})
 
 async function submit() {
     isPending.value = true
@@ -22,45 +36,72 @@ async function submit() {
 </script>
 
 <template>
-    <main class="login">
-        <form
-            class="card stack"
-            @submit.prevent="submit"
-        >
-            <h1>Sổ thu chi</h1>
-            <Segmented
-                v-model="mode"
-                :options="{ login: 'Đăng nhập', register: 'Tạo tài khoản' }"
-            />
-            <label class="field">
-                Tên đăng nhập
-                <input
-                    v-model="form.username"
-                    autocomplete="username"
-                    required
-                />
-            </label>
-            <label class="field">
-                Mật khẩu
-                <input
-                    v-model="form.password"
-                    type="password"
-                    :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
-                    required
-                />
-            </label>
-            <p
-                v-if="error"
-                class="error"
-            >
-                {{ error }}
-            </p>
-            <button
-                class="btn primary"
-                :disabled="isPending"
-            >
-                {{ mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản' }}
-            </button>
-        </form>
+    <main class="page page-center min-vh-100">
+        <div class="container container-tight py-4">
+            <div class="card">
+                <div class="card-body space-y-3">
+                    <div class="text-center">
+                        <span class="avatar avatar-lg bg-primary-lt mb-3">
+                            <BaseIcon
+                                name="wallet"
+                                :size="32"
+                            />
+                        </span>
+                        <h1 class="h2 mb-1">Sổ thu chi</h1>
+                        <p class="text-secondary m-0">Mỗi tài khoản là một sổ riêng</p>
+                    </div>
+                    <FormSegmented
+                        v-model="mode"
+                        label="Đăng nhập hay tạo tài khoản"
+                        :options="MODES"
+                    />
+                    <form
+                        class="space-y-3"
+                        novalidate
+                        @submit.prevent="submit"
+                    >
+                        <FormInput
+                            v-model="form.username"
+                            label="Tên đăng nhập"
+                            autocomplete="username"
+                            :hint="isLogin ? '' : 'Chữ không dấu, số, _ hoặc . (3–30 ký tự)'"
+                        />
+                        <FormInput
+                            v-model="form.password"
+                            label="Mật khẩu"
+                            :type="isPasswordShown ? 'text' : 'password'"
+                            :autocomplete="isLogin ? 'current-password' : 'new-password'"
+                            :hint="isLogin ? '' : 'Ít nhất 6 ký tự'"
+                        >
+                            <template #append>
+                                <button
+                                    type="button"
+                                    class="btn-action"
+                                    :aria-label="isPasswordShown ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+                                    @click="isPasswordShown = !isPasswordShown"
+                                >
+                                    <BaseIcon :name="isPasswordShown ? 'eyeOff' : 'eye'" />
+                                </button>
+                            </template>
+                        </FormInput>
+                        <div
+                            v-if="error"
+                            class="alert alert-danger m-0"
+                            role="alert"
+                        >
+                            {{ error }}
+                        </div>
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100"
+                            :class="{ 'btn-loading': isPending }"
+                            :disabled="isPending"
+                        >
+                            {{ submitLabel }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </main>
 </template>

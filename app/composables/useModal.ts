@@ -1,12 +1,12 @@
-// open state of a form modal plus the row being edited
-export function useModal<T>() {
-    const isOpen = ref(false)
-    const data = shallowRef<T | null>(null)
-
-    function open(row: T | null = null) {
-        data.value = row
-        isOpen.value = true
-    }
-
-    return reactive({ isOpen, data, open })
+// open state of a modal plus the row it works on
+export function useModal<T = null>(initial: T = null as T) {
+    const modal = shallowReactive({
+        isOpen: false,
+        data: initial,
+        open: (data: T = initial) => {
+            modal.data = data
+            modal.isOpen = true
+        },
+    })
+    return modal
 }

@@ -1,116 +1,91 @@
 <script setup lang="ts">
 import type { Wallet } from '#shared/types'
 import { alive } from '~/domain/base'
-import { balanceOf } from '~/domain/ledger'
-import { WALLET_TYPES } from '~/domain/labels'
 import { deleteWallet } from '~/domain/wallets'
 
 const { book } = useBook()
 const { runConfirmed } = useAction()
-const form = useModal<Wallet>()
-const adjust = useModal<Wallet>()
-const transfer = useModal<Wallet>()
+const formModal = useModal<Wallet | null>(null)
+const adjustModal = useModal<Wallet | null>(null)
+const transferModal = useModal()
 
-const rows = computed(() =>
-    alive(book.value.wallets).map((wallet) => ({ wallet, balance: balanceOf(book.value, wallet) })),
-)
+const wallets = computed(() => alive(book.value.wallets))
 
-const remove = (wallet: Wallet) =>
-    runConfirmed(`Xoá ví ${wallet.name}?`, (draft) => deleteWallet(draft, wallet.id))
+const confirmDelete = (wallet: Wallet) =>
+    runConfirmed(
+        {
+            title: 'Xoá ví?',
+            message: `"${wallet.name}" sẽ bị xoá. Các giao dịch cũ vẫn được giữ trong báo cáo.`,
+            confirmText: 'Xoá',
+        },
+        (draft) => deleteWallet(draft, wallet.id),
+        'Đã xoá ví.',
+    )
 </script>
 
 <template>
-    <div class="row between">
-        <h1>Ví</h1>
-        <div class="row">
-            <button
-                class="btn"
-                :disabled="rows.length < 2"
-                @click="transfer.open()"
-            >
-                ⇄ Chuyển tiền
-            </button>
-            <button
-                class="btn primary"
-                @click="form.open()"
-            >
-                + Thêm ví
-            </button>
-        </div>
-    </div>
-
-    <p
-        v-if="!rows.length"
-        class="card muted"
+    <LayoutPage
+        title="Tài khoản & ví"
+        icon="wallet"
+        description="Mỗi nơi giữ tiền là một ví. Số dư cập nhật theo từng giao dịch."
     >
-        Chưa có ví nào.
-    </p>
-    <div class="grid">
+        <template #actions>
+            <BaseButton
+                title="Chuyển tiền"
+                icon="transfer"
+                variant="outline-secondary"
+                :disabled="wallets.length < 2"
+                @click="transferModal.open()"
+            />
+            <BaseButton
+                title="Thêm ví"
+                icon="plus"
+                @click="formModal.open()"
+            />
+        </template>
+
         <div
-            v-for="{ wallet, balance } in rows"
-            :key="wallet.id"
-            class="wallet-card"
-            :style="{ background: `linear-gradient(135deg, #1b2434, ${wallet.color})` }"
+            v-if="!wallets.length"
+            class="card"
         >
-            <div class="row between">
-                <span>{{ WALLET_TYPES[wallet.type] }}</span>
-                <b v-if="balance < 0">Đang nợ</b>
-            </div>
-            <div class="big">{{ formatMoney(balance) }}</div>
-            <div>
-                <b>{{ wallet.name }}</b>
-            </div>
-            <div class="row">
-                <NuxtLink
-                    class="btn small"
-                    :to="`/wallets/${wallet.id}`"
-                >
-                    Sao kê
-                </NuxtLink>
-                <button
-                    class="btn small"
-                    @click="adjust.open(wallet)"
-                >
-                    Điều chỉnh
-                </button>
-                <button
-                    class="btn small"
-                    @click="form.open(wallet)"
-                >
-                    Sửa
-                </button>
-                <button
-                    class="btn small"
-                    @click="remove(wallet)"
-                >
-                    Xoá
-                </button>
+            <BaseEmpty
+                icon="wallet"
+                title="Chưa có ví nào"
+                description="Thêm các nơi đang giữ tiền và nhập số dư hiện có của từng ví."
+            >
+                <BaseButton
+                    title="Thêm ví"
+                    icon="plus"
+                    @click="formModal.open()"
+                />
+            </BaseEmpty>
+        </div>
+        <div
+            v-else
+            class="row row-cards"
+        >
+            <div
+                v-for="wallet in wallets"
+                :key="wallet.id"
+                class="col-sm-6 col-lg-4 col-xl-3"
+            >
+                <WalletCard
+                    :wallet="wallet"
+                    @edit="formModal.open(wallet)"
+                    @adjust="adjustModal.open(wallet)"
+                    @delete="confirmDelete(wallet)"
+                />
             </div>
         </div>
-    </div>
 
-    <AppModal
-        v-model="form.isOpen"
-        :title="form.data ? 'Sửa ví' : 'Thêm ví'"
-    >
-        <WalletForm
-            :wallet="form.data"
-            @saved="form.isOpen = false"
+        <WalletFormModal
+            v-model="formModal.isOpen"
+            :wallet="formModal.data"
         />
-    </AppModal>
-    <AppModal
-        v-model="adjust.isOpen"
-        title="Điều chỉnh số dư"
-    >
-        <AdjustForm
-            :wallet="adjust.data!"
-            @saved="adjust.isOpen = false"
+        <WalletAdjustModal
+            v-model="adjustModal.isOpen"
+            :wallet="adjustModal.data"
         />
-    </AppModal>
-    <AppModal
-        v-model="transfer.isOpen"
-        title="Chuyển tiền"
-    >
-        <TransferForm @saved="transfer.isOpen = false" />
-    </AppModal>
+        <WalletTransferModal v-model="transferModal.isOpen" />
+    </LayoutPage>
 </template>

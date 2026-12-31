@@ -1,155 +1,170 @@
 <script setup lang="ts">
-import type { Debt } from '#shared/types'
-import { formatDay, formatMoment, today } from '~/domain/date'
-import { debtTransactions, deleteDebt, remainingAmount } from '~/domain/debts'
-import { DEBT_DIRECTIONS } from '~/domain/labels'
+import type { Debt, DebtDirection, Transaction } from '#shared/types'
+import { formatDayMonth, today } from '~/domain/date'
+import { deleteDebt, remainingAmount } from '~/domain/debts'
+import { deleteTransaction } from '~/domain/transactions'
+
+const STATUSES = [
+    { value: 'open', label: 'Đang mở' },
+    { value: 'settled', label: 'Đã tất toán' },
+] as const
 
 const { book } = useBook()
 const { runConfirmed } = useAction()
-const modal = useModal<Debt>()
-const payment = useModal<Debt>()
-const tab = ref<'open' | 'settled'>('open')
+const formModal = useModal<Debt | null>(null)
+const paymentModal = useModal<Debt | null>(null)
 
-// open debts by nearest due date, settled ones by most recently settled
-const debts = computed(() =>
-    book.value.debts
-        .filter((debt) => !!debt.settledAt === (tab.value === 'settled'))
-        .sort((a, b) =>
-            tab.value === 'settled'
-                ? b.settledAt!.localeCompare(a.settledAt!)
-                : (a.dueDate ?? '9').localeCompare(b.dueDate ?? '9'),
-        ),
-)
+const direction = ref<DebtDirection>('lend')
+const status = ref<(typeof STATUSES)[number]['value']>('open')
 
-const openTotal = (direction: Debt['direction']) =>
-    book.value.debts
-        .filter((d) => d.direction === direction)
-        .reduce((sum, d) => sum + remainingAmount(book.value, d), 0)
+const byDueDate = (a: Debt, b: Debt) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')
+const bySettled = (a: Debt, b: Debt) => (b.settledAt ?? '').localeCompare(a.settledAt ?? '')
 
-const walletName = (id: number) => book.value.wallets.find((wallet) => wallet.id === id)?.name
+function sideOf(value: DebtDirection, title: string, verb: string) {
+    const rows = book.value.debts
+        .filter((debt) => debt.direction === value && !debt.settledAt)
+        .sort(byDueDate)
+    return {
+        value,
+        title,
+        verb,
+        count: rows.length,
+        total: rows.reduce((sum, debt) => sum + remainingAmount(book.value, debt), 0),
+        overdue: rows.filter((debt) => debt.dueDate && debt.dueDate < today()).length,
+        nextDue: rows[0]?.dueDate,
+    }
+}
 
-const remove = (debt: Debt) =>
-    runConfirmed(`Xoá khoản của ${debt.person}?`, (draft) => deleteDebt(draft, debt.id))
+const sides = computed(() => [
+    sideOf('lend', 'Người khác nợ mình', 'thu'),
+    sideOf('borrow', 'Mình nợ người khác', 'trả'),
+])
+
+const visible = computed(() => {
+    const isSettled = status.value === 'settled'
+    return book.value.debts
+        .filter((debt) => debt.direction === direction.value && !!debt.settledAt === isSettled)
+        .sort(isSettled ? bySettled : byDueDate)
+})
+
+const confirmDelete = (debt: Debt) =>
+    runConfirmed(
+        {
+            title: 'Xoá khoản nợ?',
+            message: `Khoản nợ với "${debt.person}" sẽ bị xoá.`,
+            confirmText: 'Xoá',
+        },
+        (draft) => deleteDebt(draft, debt.id),
+        'Đã xoá khoản nợ.',
+    )
+
+const confirmDeleteTransaction = (item: Transaction) =>
+    runConfirmed(
+        {
+            title: 'Xoá giao dịch?',
+            message: `${formatMoney(Math.abs(item.amount))}. Số dư ví sẽ được hoàn lại.`,
+            confirmText: 'Xoá',
+        },
+        (draft) => deleteTransaction(draft, item.id),
+        'Đã xoá giao dịch.',
+    )
 </script>
 
 <template>
-    <div class="row between">
-        <h1>Vay nợ</h1>
-        <button
-            class="btn primary"
-            @click="modal.open()"
-        >
-            + Thêm khoản
-        </button>
-    </div>
-    <div class="stats">
-        <StatCard
-            label="Người khác còn nợ tôi"
-            :value="formatMoney(openTotal('lend'))"
-            tone="income"
-        />
-        <StatCard
-            label="Tôi còn nợ"
-            :value="formatMoney(openTotal('borrow'))"
-            tone="expense"
-        />
-    </div>
-    <div class="row">
-        <Segmented
-            v-model="tab"
-            :options="{ open: 'Đang mở', settled: 'Đã xong' }"
-        />
-    </div>
-    <p
-        v-if="!debts.length"
-        class="card muted"
+    <LayoutPage
+        title="Khoản nợ"
+        icon="debt"
+        description="Ai đang nợ mình, mình đang nợ ai. Không tính vào thu / chi."
     >
-        Không có khoản nào.
-    </p>
-    <div class="grid">
-        <section
-            v-for="debt in debts"
-            :key="debt.id"
-            class="card stack"
-        >
-            <div>
-                <h2>{{ debt.person }}</h2>
-                <div class="muted small-text">
-                    {{ DEBT_DIRECTIONS[debt.direction] }} {{ formatMoney(debt.principal) }}
-                    <template v-if="debt.dueDate">
-                        ·
-                        <span :class="{ error: !debt.settledAt && debt.dueDate < today() }">
-                            hạn {{ formatDay(debt.dueDate) }}
-                        </span>
-                    </template>
-                </div>
-                <div
-                    v-if="debt.note"
-                    class="muted small-text"
-                >
-                    {{ debt.note }}
-                </div>
-            </div>
-            <div class="big">
-                {{ formatMoney(remainingAmount(book, debt)) }}
-                <span class="muted small-text">còn lại</span>
-            </div>
-            <ProgressBar
-                :value="debt.principal - remainingAmount(book, debt)"
-                :max="debt.principal"
+        <template #actions>
+            <BaseButton
+                title="Thêm khoản nợ"
+                icon="plus"
+                @click="formModal.open()"
             />
-            <div>
-                <div
-                    v-for="t in debtTransactions(book, debt.id)"
-                    :key="t.id"
-                    class="item small-text"
-                >
-                    <span class="grow">
-                        {{ formatMoment(t.occurredAt) }} · {{ walletName(t.walletId) }}
-                    </span>
-                    <span class="amount">{{ formatSigned(t.amount) }}</span>
-                </div>
-            </div>
-            <div class="row">
-                <button
-                    v-if="!debt.settledAt"
-                    class="btn small primary"
-                    @click="payment.open(debt)"
-                >
-                    {{ debt.direction === 'lend' ? 'Thu nợ' : 'Trả nợ' }}
-                </button>
-                <button
-                    class="btn small"
-                    @click="modal.open(debt)"
-                >
-                    Sửa
-                </button>
-                <button
-                    class="btn small danger"
-                    @click="remove(debt)"
-                >
-                    Xoá
-                </button>
-            </div>
-        </section>
-    </div>
+        </template>
 
-    <AppModal
-        v-model="modal.isOpen"
-        :title="modal.data ? 'Sửa khoản nợ' : 'Thêm khoản vay / cho vay'"
-    >
-        <DebtForm
-            :debt="modal.data"
-            @saved="modal.isOpen = false"
+        <div class="row g-3">
+            <div
+                v-for="side in sides"
+                :key="side.value"
+                class="col-md-6"
+            >
+                <button
+                    type="button"
+                    class="card w-100 text-start"
+                    :class="{ 'border-primary border-2': direction === side.value }"
+                    :aria-pressed="direction === side.value"
+                    @click="direction = side.value"
+                >
+                    <span class="card-body d-block w-100">
+                        <span class="d-flex justify-content-between gap-2">
+                            <span class="text-secondary">{{ side.title }}</span>
+                            <span
+                                v-if="side.overdue"
+                                class="badge bg-red-lt"
+                            >
+                                {{ side.overdue }} quá hạn
+                            </span>
+                            <span
+                                v-else-if="side.nextDue"
+                                class="badge bg-secondary-lt"
+                            >
+                                Hạn gần nhất {{ formatDayMonth(side.nextDue) }}
+                            </span>
+                        </span>
+                        <span class="d-block h1 m-0 tabular-nums">
+                            {{ formatMoney(side.total) }}
+                        </span>
+                        <span class="small text-secondary">
+                            {{ side.count }} khoản đang mở · cần {{ side.verb }}
+                        </span>
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <BaseCard
+            :title="direction === 'lend' ? 'Mình cho vay' : 'Mình đi vay'"
+            icon="debt"
+            bodyClass="p-0"
+        >
+            <template #options>
+                <BaseSegmented
+                    v-model="status"
+                    :options="STATUSES"
+                    label="Lọc trạng thái"
+                />
+            </template>
+            <BaseEmpty
+                v-if="!visible.length"
+                :description="
+                    status === 'settled'
+                        ? 'Chưa có khoản nào tất toán.'
+                        : 'Không có khoản nào đang mở.'
+                "
+            />
+            <div class="list-group list-group-flush">
+                <DebtRow
+                    v-for="debt in visible"
+                    :key="debt.id"
+                    :debt="debt"
+                    @pay="paymentModal.open(debt)"
+                    @edit="formModal.open(debt)"
+                    @delete="confirmDelete(debt)"
+                    @deleteTransaction="confirmDeleteTransaction"
+                />
+            </div>
+        </BaseCard>
+
+        <DebtFormModal
+            v-model="formModal.isOpen"
+            :debt="formModal.data"
+            :direction="direction"
         />
-    </AppModal>
-    <AppModal
-        v-model="payment.isOpen"
-        :title="payment.data?.direction === 'lend' ? 'Thu nợ' : 'Trả nợ'"
-    >
-        <PaymentForm
-            :debt="payment.data!"
-            @saved="payment.isOpen = false"
+        <DebtPaymentModal
+            v-model="paymentModal.isOpen"
+            :debt="paymentModal.data"
         />
-    </AppModal>
+    </LayoutPage>
 </template>
