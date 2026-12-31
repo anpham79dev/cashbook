@@ -16,7 +16,10 @@ export const isLocked = (book: Book, moment: string) => dayOf(moment) <= lockedU
 // a closed day locks every day up to it
 export function assertOpen(book: Book, ...moments: (string | undefined)[]) {
     if (moments.some((moment) => moment && isLocked(book, moment))) {
-        fail(`Sổ đã chốt đến ngày ${formatDay(lockedUntil(book))}. Hãy mở lại sổ trước.`)
+        fail(
+            `Sổ đã chốt đến ngày ${formatDay(lockedUntil(book))}. Hãy mở lại sổ trước.`,
+            'occurredAt',
+        )
     }
 }
 
@@ -45,8 +48,8 @@ export function closePeriod(book: Book, date: string) {
 }
 
 export function reopenPeriod(book: Book, date: string, reason: string) {
-    const text = requireText(reason, 'Lý do mở lại', 255)
-    if (text.length < 10) fail('Lý do mở lại ít nhất 10 ký tự.')
+    const text = requireText(reason, 'Lý do mở lại', 'reason', 255)
+    if (text.length < 10) fail('Lý do mở lại ít nhất 10 ký tự.', 'reason')
     const period =
         book.periods.find((item) => item.date === date && item.closed) ??
         fail('Ngày này chưa chốt sổ.')

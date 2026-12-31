@@ -9,7 +9,7 @@ export interface DebtInput {
     id?: number
     direction: DebtDirection
     person: string
-    principal: number
+    principal: number | null
     dueDate: string | null
     note: string
     // only for a new debt that moves money right away
@@ -19,7 +19,7 @@ export interface DebtInput {
 
 export interface PaymentInput {
     walletId: number | null
-    amount: number
+    amount: number | null
     note: string
     occurredAt: string
 }
@@ -48,7 +48,7 @@ export function refreshSettled(book: Book, debtId: number) {
 
 export function saveDebt(book: Book, input: DebtInput) {
     const details = {
-        person: requireText(input.person, 'Người liên quan'),
+        person: requireText(input.person, 'Người liên quan', 'person'),
         dueDate: input.dueDate || null,
         note: input.note.trim().slice(0, 255),
     }
@@ -62,7 +62,7 @@ export function saveDebt(book: Book, input: DebtInput) {
         ...details,
         id: takeId(book),
         direction: input.direction,
-        principal: requireAmount(input.principal, 'Số tiền gốc'),
+        principal: requireAmount(input.principal, 'Số tiền gốc', 'principal'),
         settledAt: null,
     }
     book.debts.push(debt)
@@ -83,11 +83,11 @@ export function addPayment(book: Book, debtId: number, input: PaymentInput) {
     const debt = findById(book.debts, debtId, 'Không tìm thấy khoản nợ.')
     const remaining = remainingAmount(book, debt)
     if (!remaining) fail('Khoản nợ này đã trả đủ.')
-    const amount = requireAmount(input.amount)
-    if (amount > remaining) fail(`Chỉ còn ${formatMoney(remaining)} chưa trả.`)
+    const amount = requireAmount(input.amount, 'Số tiền', 'amount')
+    if (amount > remaining) fail(`Chỉ còn ${formatMoney(remaining)} chưa trả.`, 'amount')
     addTransaction(book, {
         type: 'debt',
-        walletId: input.walletId ?? fail('Chọn ví.'),
+        walletId: input.walletId ?? fail('Chọn ví.', 'walletId'),
         debtId,
         amount: -openingSign(debt) * amount,
         note: input.note.trim(),

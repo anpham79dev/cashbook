@@ -86,7 +86,11 @@ export function setBudget(
         (b) => b.cycleStart !== cycleStart || b.categoryId !== categoryId,
     )
     if (amount)
-        book.budgets.push({ cycleStart, categoryId, amount: requireAmount(amount, 'Hạn mức') })
+        book.budgets.push({
+            cycleStart,
+            categoryId,
+            amount: requireAmount(amount, 'Hạn mức', 'amount'),
+        })
     const name = book.categories.find((item) => item.id === categoryId)?.name ?? 'Cả kỳ'
     addLog(book, 'Đặt hạn mức', `${name}: ${amount ? formatMoney(amount) : 'bỏ hạn mức'}`)
 }

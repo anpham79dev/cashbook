@@ -48,6 +48,7 @@ export function summarize(book: Book, transactions: Transaction[]) {
 
 // walk back from the closing balance so every day gets its end-of-day balance
 function dailySeries(
+    book: Book,
     from: string,
     to: string,
     transactions: Transaction[],
@@ -70,6 +71,7 @@ function dailySeries(
                     .filter((t) => t.type === 'expense')
                     .reduce((sum, t) => sum + t.amount, 0),
                 balance,
+                reopened: book.periods.some((p) => p.date === day && p.reopenings.length > 0),
             }
             balance -= rows.reduce((sum, t) => sum + changeOf(t), 0)
             return point
@@ -77,10 +79,19 @@ function dailySeries(
     return { series: series.reverse(), opening: balance }
 }
 
+// days before the first entry would drag the average down
+function averagePerDay(book: Book, total: number, days: string[]) {
+    const firstDay = book.transactions.reduce(
+        (first, { occurredAt }) => (dayOf(occurredAt) < first ? dayOf(occurredAt) : first),
+        today(),
+    )
+    return Math.round(total / Math.max(1, days.filter((day) => day >= firstDay).length))
+}
+
 export function overview(book: Book, from: string, to: string, walletId: number | null) {
     const transactions = transactionsIn(book, from, to, walletId)
     const closing = balanceAt(book, to >= today() ? now() : endOfDay(to), walletId)
-    const { series, opening } = dailySeries(from, to, transactions, closing, walletId)
+    const { series, opening } = dailySeries(book, from, to, transactions, closing, walletId)
     const summary = summarize(book, transactions)
     // the same number of days right before the range
     const length = daysBetween(from, to) + 1
@@ -88,7 +99,11 @@ export function overview(book: Book, from: string, to: string, walletId: number 
         book,
         transactionsIn(book, addDays(from, -length), addDays(from, -1), walletId),
     )
-    const averageExpense = Math.round(summary.expense / Math.max(1, series.length))
+    const averageExpense = averagePerDay(
+        book,
+        summary.expense,
+        series.map((point) => point.day),
+    )
     const maxDay = series.reduce<(typeof series)[number] | null>(
         (max, p) => (p.expense > (max?.expense ?? 0) ? p : max),
         null,
@@ -129,4 +144,26 @@ export function statement(book: Book, walletId: number, from: string, to: string
             return { transaction, effect, balanceAfter }
         })
     return { opening: balance, closing, totalIn, totalOut, items }
+}
+
+type Summary = ReturnType<typeof summarize>
+
+// biggest expense categories; the rest is folded into one row
+export function topExpenseCategories(summary: Summary, limit: number, previous?: Summary) {
+    const previousOf = (id: number | null) =>
+        previous?.byCategory.find((row) => row.type === 'expense' && row.categoryId === id)
+            ?.total ?? 0
+    const rows = summary.byCategory
+        .filter((row) => row.type === 'expense')
+        .map(({ name, total, categoryId }) => ({ name, total, previous: previousOf(categoryId) }))
+    const rest = rows.slice(limit)
+    const shown = rows.slice(0, limit)
+    if (rest.length) {
+        shown.push({
+            name: 'Còn lại',
+            total: rest.reduce((sum, row) => sum + row.total, 0),
+            previous: rest.reduce((sum, row) => sum + row.previous, 0),
+        })
+    }
+    return shown.map((row) => ({ ...row, percent: (row.total / summary.expense) * 100 }))
 }

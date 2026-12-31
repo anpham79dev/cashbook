@@ -52,5 +52,20 @@ export const formatDayMonth = (day: string) => formatDay(day).slice(0, 5)
 export const formatMoment = (moment: string) =>
     `${moment.slice(11, 16)} ${formatDay(dayOf(moment))}`
 
-export const formatWeekday = (day: string) =>
-    parseDay(day).toLocaleDateString('vi-VN', { weekday: 'long' })
+export const formatWeekday = (day: string, withDate = false) =>
+    parseDay(day).toLocaleDateString('vi-VN', { weekday: 'long' }) +
+    (withDate ? `, ${formatDay(day)}` : '')
+
+export const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+
+// calendar cells from Monday, padded with the days of the neighbour months
+export function monthGrid(month: string) {
+    const [first, last] = monthRange(month)
+    const lead = (parseDay(first).getDay() + 6) % 7
+    const trail = (7 - ((lead + Number(last.slice(8))) % 7)) % 7
+    return daysInRange(addDays(first, -lead), addDays(last, trail)).map((date) => ({
+        date,
+        day: Number(date.slice(8)),
+        inMonth: monthOf(date) === month,
+    }))
+}

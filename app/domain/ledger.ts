@@ -51,7 +51,7 @@ export function assertBalances(before: Book, after: Book) {
         if (balance === old) continue
         if (wallet.deletedAt) fail(`Ví ${wallet.name} đã bị xoá.`)
         if (balance < 0 && balance < old && wallet.type !== 'credit_card') {
-            fail(`Ví ${wallet.name} không đủ tiền (còn ${formatNumber(old)} ₫).`)
+            fail(`Ví ${wallet.name} không đủ tiền (còn ${formatNumber(old)} ₫).`, 'amount')
         }
     }
 }

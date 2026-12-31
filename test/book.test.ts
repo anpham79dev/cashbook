@@ -128,3 +128,9 @@ test('budget cycles follow the cycle day', () => {
     assert.equal(summary.limit, 100_000)
     assert.equal(summary.spent, 10_000)
 })
+
+test('daily average ignores the days before the first entry', () => {
+    const { book, a } = setup()
+    const spent = applyChange(book, spend(a.id, 60_000))
+    assert.equal(overview(spent, addDays(today(), -9), today(), null).averageExpense, 60_000)
+})

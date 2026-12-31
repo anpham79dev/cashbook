@@ -1,7 +1,7 @@
 import type { Book, Transaction, TransactionType } from '../../shared/types.ts'
 import { formatMoney } from '../utils/format.ts'
 import { addLog, alive, fail, findById, requireAmount, takeId } from './base.ts'
-import { dayOf, now } from './date.ts'
+import { dayOf, formatDay, now } from './date.ts'
 import { refreshSettled } from './debts.ts'
 import { TRANSACTION_TYPES } from './labels.ts'
 import { assertOpen } from './periods.ts'
@@ -12,7 +12,7 @@ export interface TransactionInput {
     walletId: number | null
     toWalletId: number | null
     categoryId: number | null
-    amount: number
+    amount: number | null
     note: string
     occurredAt: string
 }
@@ -21,14 +21,14 @@ export const isEditable = (transaction: Transaction) =>
     transaction.type !== 'adjustment' && transaction.type !== 'debt'
 
 export function requireMoment(moment: string) {
-    if (!moment) fail('Chọn thời gian.')
-    if (moment > now()) fail('Không ghi giao dịch ở thời điểm tương lai.')
+    if (!moment) fail('Chọn thời gian.', 'occurredAt')
+    if (moment > now()) fail('Không ghi giao dịch ở thời điểm tương lai.', 'occurredAt')
     return moment
 }
 
 export function describe(book: Book, transaction: Transaction) {
     const wallet = book.wallets.find((item) => item.id === transaction.walletId)?.name
-    return `${TRANSACTION_TYPES[transaction.type]} ${formatMoney(transaction.amount)} · ${wallet} · ${dayOf(transaction.occurredAt)}`
+    return `${TRANSACTION_TYPES[transaction.type]} ${formatMoney(transaction.amount)} · ${wallet} · ${formatDay(dayOf(transaction.occurredAt))}`
 }
 
 // rows created by their own flows (adjustment, debt) come through here too
@@ -37,7 +37,7 @@ export function addTransaction(
     fields: Partial<Transaction> & Pick<Transaction, 'type' | 'walletId' | 'amount' | 'occurredAt'>,
 ) {
     assertOpen(book, fields.occurredAt)
-    findById(alive(book.wallets), fields.walletId, 'Chọn ví.')
+    findById(alive(book.wallets), fields.walletId, 'Chọn ví.', 'walletId')
     const transaction: Transaction = {
         toWalletId: null,
         categoryId: null,
@@ -54,23 +54,23 @@ export function addTransaction(
 function cleanInput(book: Book, input: TransactionInput) {
     if (input.type === 'adjustment' || input.type === 'debt') fail('Giao dịch này không sửa được.')
     const isTransfer = input.type === 'transfer'
-    const wallet = findById(alive(book.wallets), input.walletId, 'Chọn ví.')
+    const wallet = findById(alive(book.wallets), input.walletId, 'Chọn ví.', 'walletId')
     if (isTransfer) {
-        findById(alive(book.wallets), input.toWalletId, 'Chọn ví nhận.')
-        if (input.toWalletId === wallet.id) fail('Ví nhận phải khác ví chuyển.')
+        findById(alive(book.wallets), input.toWalletId, 'Chọn ví nhận.', 'toWalletId')
+        if (input.toWalletId === wallet.id) fail('Ví nhận phải khác ví chuyển.', 'toWalletId')
     } else if (
         !alive(book.categories).some(
             (item) => item.id === input.categoryId && item.type === input.type,
         )
     ) {
-        fail('Chọn danh mục.')
+        fail('Chọn danh mục.', 'categoryId')
     }
     return {
         type: input.type,
         walletId: wallet.id,
         toWalletId: isTransfer ? input.toWalletId : null,
         categoryId: isTransfer ? null : input.categoryId,
-        amount: requireAmount(input.amount),
+        amount: requireAmount(input.amount, 'Số tiền', 'amount'),
         note: input.note.trim().slice(0, 255),
         occurredAt: requireMoment(input.occurredAt),
     }

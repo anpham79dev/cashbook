@@ -19,16 +19,21 @@ export interface WalletInput {
     id?: number
     name: string
     type: WalletType
-    openingBalance: number
+    openingBalance: number | null
     color: string
 }
 
 const minBalance = (type: WalletType) => (type === 'credit_card' ? -MAX_AMOUNT : 0)
 
 export function saveWallet(book: Book, input: WalletInput) {
-    const name = requireText(input.name, 'Tên ví')
+    const name = requireText(input.name, 'Tên ví', 'name')
     requireUniqueName(alive(book.wallets), name, input.id, 'Bạn đã có ví tên này.')
-    const openingBalance = requireAmount(input.openingBalance, 'Số dư đầu', minBalance(input.type))
+    const openingBalance = requireAmount(
+        input.openingBalance,
+        'Số dư đầu',
+        'openingBalance',
+        minBalance(input.type),
+    )
     const fields = { name, type: input.type, openingBalance, color: input.color }
     if (!input.id) {
         book.wallets.push({ ...fields, id: takeId(book), createdAt: now(), deletedAt: null })
@@ -41,24 +46,28 @@ export function saveWallet(book: Book, input: WalletInput) {
         openingBalance !== wallet.openingBalance &&
         book.transactions.some((t) => touches(t, wallet.id))
     ) {
-        fail('Ví đã có giao dịch, không đổi số dư đầu được. Hãy dùng Điều chỉnh số dư.')
+        fail(
+            'Ví đã có giao dịch, không đổi số dư đầu được. Hãy dùng Điều chỉnh số dư.',
+            'openingBalance',
+        )
     }
     if (input.type !== 'savings' && book.goals.some((goal) => goal.walletId === wallet.id)) {
-        fail('Ví đang gắn với mục tiêu tiết kiệm, không đổi loại được.')
+        fail('Ví đang gắn với mục tiêu tiết kiệm, không đổi loại được.', 'type')
     }
     Object.assign(wallet, fields)
     const balance = balanceOf(book, wallet)
     if (balance < 0 && input.type !== 'credit_card')
-        fail(`Ví đang âm (${formatMoney(balance)}), chỉ thẻ tín dụng mới để âm được.`)
+        fail(`Ví đang âm (${formatMoney(balance)}), chỉ thẻ tín dụng mới để âm được.`, 'type')
     addLog(book, 'Sửa ví', name)
     return wallet
 }
 
-export function adjustBalance(book: Book, walletId: number, actual: number, note: string) {
+export function adjustBalance(book: Book, walletId: number, actual: number | null, note: string) {
     const wallet = findById(alive(book.wallets), walletId, 'Không tìm thấy ví.')
     const difference =
-        requireAmount(actual, 'Số dư thực tế', minBalance(wallet.type)) - balanceOf(book, wallet)
-    if (!difference) fail('Số dư thực tế đang bằng số dư hiện tại.')
+        requireAmount(actual, 'Số dư thực tế', 'actual', minBalance(wallet.type)) -
+        balanceOf(book, wallet)
+    if (!difference) fail('Số dư thực tế đang bằng số dư hiện tại.', 'actual')
     addTransaction(book, {
         type: 'adjustment',
         walletId,
