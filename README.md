@@ -1,25 +1,24 @@
-# Sổ thu chi
+# Expense book
 
-Web quản lí chi tiêu cá nhân, viết bằng Nuxt 4.
+Personal expense tracker built with Nuxt 4. The interface is in Vietnamese.
 
-## Chạy
+## Run
 
 ```
 npm install
 npm run dev
 ```
 
-Mở http://localhost:3000, chọn "Tạo tài khoản" để bắt đầu.
+Open http://localhost:3000 and choose "Tạo tài khoản" (create account) to start.
 
-## Dữ liệu
+## Data
 
-Nằm trong thư mục `data/` (không đưa lên git). Muốn sao lưu thì copy cả thư mục này.
+Everything is stored in the `data/` folder, which is not committed to git. Copy the folder to back it up.
 
-- `data/users.json`: tài khoản (mật khẩu đã băm)
-- `data/books/<id>.json`: sổ của từng người, kèm bản trước đó `.bak`
+- `data/users.json`: accounts, passwords are hashed
+- `data/books/<id>.json`: one book per account, with the previous version in `.bak`
 
-## Kiểm thử
+## Scripts
 
-```
-npm test
-```
+- `npm test`: run the tests
+- `npm run format`: format the code with Prettier
