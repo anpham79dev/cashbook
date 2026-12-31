@@ -1,24 +1,76 @@
+<div align="center">
+
+<img src="public/logo.svg" width="120" alt="Cashbook logo" />
+
 # Cashbook
 
-Personal expense tracker built with Nuxt 4 and Tabler. The interface is in Vietnamese.
+**A personal expense tracker that keeps your data in plain files. No database needed.**
 
-## Run
+[![Build](https://github.com/anpham79dev/cashbook/actions/workflows/build.yml/badge.svg)](https://github.com/anpham79dev/cashbook/actions/workflows/build.yml)
+![Nuxt 4](https://img.shields.io/badge/Nuxt-4-00DC82?logo=nuxt&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Tabler](https://img.shields.io/badge/UI-Tabler-066FD1)
+![Data: stays in your folder](https://img.shields.io/badge/Data-stays%20in%20your%20folder-8E24AA)
 
-```
+[![Get started](https://img.shields.io/badge/GET%20STARTED-RUN%20IT%20LOCALLY-2F6FEB?style=for-the-badge)](#get-started)
+
+<picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/home-dark.png" />
+    <img src="docs/home-light.png" alt="Cashbook home page with balance, calendar and quick add form" />
+</picture>
+
+</div>
+
+The interface is in Vietnamese and amounts are in đồng (₫). Screenshots use sample data.
+
+## Features
+
+- **Wallets**: cash, bank, e-wallet, credit card and savings, with transfers and monthly statements
+- **Quick add**: record income or an expense from the home page
+- **Daily closing**: lock past days, reopen the latest one with a reason
+- **Budgets**: a limit per cycle and per category, with how much is left to spend today
+- **Reports**: cash flow, balance and top categories by month or year
+- **Savings goals and debts**: track progress, due dates and payments
+- **Separate accounts**: each login has its own book
+- **Light and dark mode**, on desktop and phone
+
+## Screenshots
+
+|           Wallets            |           Reports            |
+| :--------------------------: | :--------------------------: |
+| ![Wallets](docs/wallets.png) | ![Reports](docs/reports.png) |
+
+|           Budget           |                        Phone                         |
+| :------------------------: | :--------------------------------------------------: |
+| ![Budget](docs/budget.png) | <img src="docs/phone.png" width="260" alt="Phone" /> |
+
+## Get started
+
+Requires [Node.js](https://nodejs.org) 24.
+
+```bash
+git clone https://github.com/anpham79dev/cashbook.git
+cd cashbook
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and choose "Tạo tài khoản" (create account) to start.
+Open http://localhost:3000 and choose "Tạo tài khoản" (create account).
 
-## Data
+## Your data
 
 Everything is stored in the `data/` folder, which is not committed to git. Copy the folder to back it up.
 
-- `data/users.json`: accounts, passwords are hashed
-- `data/books/<id>.json`: one book per account, with the previous version in `.bak`
+| File                   | Content                                                   |
+| ---------------------- | --------------------------------------------------------- |
+| `data/users.json`      | Accounts, passwords are hashed                            |
+| `data/books/<id>.json` | One book per account, with the previous version in `.bak` |
 
 ## Scripts
 
-- `npm test`: run the tests
-- `npm run format`: format the code with Prettier
+| Command          | What it does                  |
+| ---------------- | ----------------------------- |
+| `npm run dev`    | Start the development server  |
+| `npm run build`  | Build for production          |
+| `npm test`       | Run the tests                 |
+| `npm run format` | Format the code with Prettier |
