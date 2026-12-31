@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/logo.svg" width="120" alt="Cashbook logo" />
+<img src="public/logo.svg" width="180" alt="Cashbook logo" />
 
 # Cashbook
 
