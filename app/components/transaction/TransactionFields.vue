@@ -40,6 +40,7 @@ const groupName = useId()
         <FormMoney
             v-model="form.amount"
             label="Số tiền"
+            placeholder="VD: 50.000"
             isRequired
             :inputClass="`fs-2 ${AMOUNT_CLASS[form.type] ?? ''}`"
             :error="errors.amount"

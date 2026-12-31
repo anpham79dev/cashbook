@@ -40,6 +40,7 @@ const hint = computed(() =>
         <FormMoney
             v-model="form.actual"
             label="Số dư thực tế"
+            placeholder="VD: 1.500.000"
             isRequired
             :isSigned="wallet?.type === 'credit_card'"
             :hint="hint"

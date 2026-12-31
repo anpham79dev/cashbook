@@ -27,6 +27,7 @@ const { form, errors, formError, isSaving, submit } = useFormModal({
         <FormInput
             v-model="form.reason"
             label="Lý do mở lại"
+            placeholder="VD: Quên ghi một khoản chi"
             isRequired
             hint="Ít nhất 10 ký tự."
             :maxLength="255"

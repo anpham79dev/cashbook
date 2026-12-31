@@ -1,7 +1,7 @@
 <script setup lang="ts">
 defineProps<{
     label: string
-    placeholder?: string
+    placeholder: string
     maxLength?: number
     type?: string
     autocomplete?: string

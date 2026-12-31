@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{
     label: string
-    placeholder?: string
+    placeholder: string
     inputClass?: string
     // credit cards may hold a negative amount
     isSigned?: boolean
@@ -51,7 +51,7 @@ function onInput(event: Event) {
                 :class="[inputClass, { 'is-invalid': error }]"
                 autocomplete="off"
                 :inputmode="isSigned ? 'text' : 'numeric'"
-                :placeholder="placeholder ?? '0'"
+                :placeholder="placeholder"
                 :value="text"
                 :aria-invalid="!!error || undefined"
                 :aria-describedby="error ? `${id}-error` : undefined"

@@ -49,6 +49,7 @@ const types = Object.entries(WALLET_TYPES).map(([value, label]) => ({
         <FormMoney
             v-model="form.openingBalance"
             label="Số dư đầu"
+            placeholder="VD: 5.000.000"
             isRequired
             :isSigned="form.type === 'credit_card'"
             :hint="wallet ? 'Chỉ đổi được khi ví chưa có giao dịch.' : ''"

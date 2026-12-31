@@ -36,6 +36,7 @@ const { form, errors, formError, isSaving, submit } = useFormModal<PaymentInput>
         <FormMoney
             v-model="form.amount"
             label="Số tiền"
+            placeholder="VD: 500.000"
             isRequired
             :hint="`Còn lại ${formatMoney(remaining)}`"
             :error="errors.amount"

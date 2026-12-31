@@ -43,8 +43,8 @@ async function submit() {
                     <div class="text-center">
                         <img
                             src="/logo.svg"
-                            width="72"
-                            height="72"
+                            width="128"
+                            height="128"
                             class="mb-3"
                             alt=""
                         />
@@ -64,12 +64,14 @@ async function submit() {
                         <FormInput
                             v-model="form.username"
                             label="Tên đăng nhập"
+                            placeholder="Nhập tên đăng nhập"
                             autocomplete="username"
                             :hint="isLogin ? '' : 'Chữ không dấu, số, _ hoặc . (3–30 ký tự)'"
                         />
                         <FormInput
                             v-model="form.password"
                             label="Mật khẩu"
+                            placeholder="Nhập mật khẩu"
                             :type="isPasswordShown ? 'text' : 'password'"
                             :autocomplete="isLogin ? 'current-password' : 'new-password'"
                             :hint="isLogin ? '' : 'Ít nhất 6 ký tự'"

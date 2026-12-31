@@ -36,6 +36,7 @@ const { form, errors, formError, isSaving, submit } = useFormModal<GoalInput>({
         <FormMoney
             v-model="form.targetAmount"
             label="Số tiền mục tiêu"
+            placeholder="VD: 30.000.000"
             isRequired
             :error="errors.targetAmount"
         />

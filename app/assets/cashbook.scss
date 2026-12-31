@@ -128,3 +128,8 @@
         }
     }
 }
+
+// a bold example would look like a value already typed
+.form-control::placeholder {
+    font-weight: 400;
+}

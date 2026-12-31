@@ -57,6 +57,7 @@ const { form, errors, formError, isSaving, submit } = useFormModal<TransactionIn
                 v-model="form.amount"
                 class="col-sm-6"
                 label="Số tiền"
+                placeholder="VD: 500.000"
                 isRequired
                 :error="errors.amount"
             />

@@ -47,6 +47,7 @@ const DIRECTIONS: { value: DebtDirection; label: string; icon: IconName }[] = [
         <FormInput
             v-model="form.person"
             :label="form.direction === 'lend' ? 'Cho ai vay' : 'Vay của ai'"
+            placeholder="VD: Anh Nam"
             isRequired
             :maxLength="100"
             :error="errors.person"
@@ -55,6 +56,7 @@ const DIRECTIONS: { value: DebtDirection; label: string; icon: IconName }[] = [
             <FormMoney
                 v-model="form.principal"
                 label="Số tiền gốc"
+                placeholder="VD: 2.000.000"
                 isRequired
                 :error="errors.principal"
             />
