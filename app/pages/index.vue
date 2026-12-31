@@ -46,12 +46,19 @@ watch(month, (value) => {
     selectedDay.value = value === monthOf(today()) ? today() : `${value}-01`
 })
 
+// the month watcher resets the selected day, so pick it afterwards
+async function showDay(day: string) {
+    month.value = monthOf(day)
+    await nextTick()
+    selectedDay.value = day
+}
+
 const wallets = computed(() => alive(book.value.wallets))
 const balances = computed(() =>
     wallets.value.map((wallet) => ({ wallet, balance: balanceOf(book.value, wallet) })),
 )
 const total = computed(() => balances.value.reduce((sum, row) => sum + row.balance, 0))
-// only wallets holding money get a slice; the rest fold into "Khác"
+// only wallets holding money get a slice; the rest fold into one "other" slice
 const shares = computed(() => {
     const rows = balances.value
         .filter((row) => row.balance > 0)
@@ -207,10 +214,7 @@ async function reopen() {
             v-for="day in unclosed.slice(0, 7)"
             :key="day"
             class="btn small"
-            @click="
-                month = monthOf(day)
-                nextTick(() => (selectedDay = day))
-            "
+            @click="showDay(day)"
         >
             {{ formatDayMonth(day) }}
         </button>
