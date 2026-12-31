@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
     }
     if (password.length < 6)
         throw createError({ statusCode: 400, message: 'Mật khẩu ít nhất 6 ký tự.' })
-    if (findUser(username))
-        throw createError({ statusCode: 400, message: 'Tên đăng nhập đã có người dùng.' })
-    return signIn(event, createUser(username, password))
+    const user = await useStore().addUser({ username, ...hashPassword(password) })
+    if (!user) throw createError({ statusCode: 400, message: 'Tên đăng nhập đã có người dùng.' })
+    return signIn(event, user)
 })

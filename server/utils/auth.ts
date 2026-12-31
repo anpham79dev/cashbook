@@ -4,13 +4,15 @@ import type { StoredUser } from './store'
 
 const THIRTY_DAYS = 60 * 60 * 24 * 30
 
-export const authSession = (event: H3Event) =>
+const isHttps = () => !!(process.env.COOKIE_SECURE || process.env.VERCEL)
+
+export const authSession = async (event: H3Event) =>
     useSession<Partial<SessionUser>>(event, {
-        password: sessionSecret(),
+        password: process.env.SESSION_SECRET || (await useStore().sessionSecret()),
         name: 'session',
         maxAge: THIRTY_DAYS,
         // secure cookies would break plain http on localhost
-        cookie: { httpOnly: true, sameSite: 'lax', secure: !!process.env.COOKIE_SECURE },
+        cookie: { httpOnly: true, sameSite: 'lax', secure: isHttps() },
     })
 
 export async function signIn(event: H3Event, user: StoredUser): Promise<SessionUser> {
