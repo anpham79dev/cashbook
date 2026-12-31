@@ -1,8 +1,7 @@
 .env
-.venv/
-__pycache__/
-.pytest_cache/
 node_modules/
 .nuxt/
 .output/
 *.log
+# personal money data and password hashes
+data/

@@ -1,0 +1,13 @@
+export default defineNuxtConfig({
+  compatibilityDate: '2026-12-01',
+  // personal app behind a login, no need for server rendering
+  ssr: false,
+  css: ['~/assets/main.css'],
+  app: {
+    head: {
+      htmlAttrs: { lang: 'vi' },
+      title: 'Sổ thu chi',
+      meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
+    },
+  },
+})
